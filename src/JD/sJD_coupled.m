@@ -1,0 +1,238 @@
+function [X, d, info] = sJD_coupled(A, X, nev, opts)
+
+t_total_start = tic;
+
+[N, nex] = size(X);
+
+s = opts.s_factor * (opts.nex_max_factor * nex + 2);
+nex_max = opts.nex_max_factor * nex;
+mytol = opts.tol * opts.alpha;
+switch opts.rr_method
+    case "sRR"
+        my_rr = @sRR_partial_ordered;
+    case "sHRR"
+        my_rr = @sHRR_partial_ordered;
+end
+
+% output information
+info = struct();
+
+info.iter = 0;
+info.final_res = NaN;
+info.res_hist = nan(opts.maxiter, 1);
+info.nlock_hist = nan(opts.maxiter, 1);
+info.projected_dim_hist = nan(opts.maxiter, 1);
+info.reason = "maximum_iteration";
+info.num_restart = 0;
+
+info.t_total = 0;
+info.t_normest = 0;
+info.t_orth = 0;
+info.t_rr = 0;
+info.t_correction = 0;
+info.t_gmres_orth = 0;
+info.t_gmres_apply = 0;
+info.t_gmres_solve = 0;
+info.t_post_update = 0;
+info.t_residual = 0;
+info.t_lock = 0;
+info.t_final_res = 0;
+info.t_other = 0;
+
+t_normest_start = tic;
+normA = normest(A, 1e-3);
+info.t_normest = toc(t_normest_start);
+
+S_mat = sparse_sign(s, N);
+S = @(Y) S_mat * Y;
+
+iter = 1;
+
+% pre-step
+t_orth_start = tic;
+SX = S(X);
+[SX, G_X] = qr(SX, "econ");
+SAX = S(A * X) / G_X;
+info.t_orth = info.t_orth + toc(t_orth_start);
+
+% sRR
+t_rr_start = tic;
+info.projected_dim_hist(iter) = size(SX, 2);
+[Z, T] = my_rr(SX, SAX, nex);
+mynev = schur_block_end(T, nev);
+info.t_rr = info.t_rr + toc(t_rr_start);
+
+% post-step
+t_post_update_start = tic;
+X = X * (G_X \ Z);
+SX = SX * Z;
+SAX = SAX * Z;
+info.t_post_update = info.t_post_update + toc(t_post_update_start);
+
+% check convergence
+t_residual_start = tic;
+[info.res_hist(iter), ~, res_col] = ...
+    evp_sresiduals_schur(normA, SX, SAX, T, mynev, 0);
+conv_flag = (info.res_hist(iter) <= mytol);
+info.t_residual = info.t_residual + toc(t_residual_start);
+
+% lock
+t_lock_start = tic;
+nlock = lock_schur(T, res_col, mytol);
+info.nlock_hist(iter) = nlock;
+info.t_lock = info.t_lock + toc(t_lock_start);
+
+% loop
+while iter < opts.maxiter && ~conv_flag
+    iter = iter + 1;
+
+    active_used = (nlock + 1) : mynev;
+    nw = length(active_used);
+
+    % pre-step: correction
+    t_correction_start = tic;
+    U = X(:, 1 : mynev);
+    SU = SX(:, 1 : mynev);
+    P = @(Y) Y - U * (SU' * S(Y));
+
+    % Unsolved columns contain A*U_active; solved columns contain corrections.
+    W = A * U(:, active_used);
+
+    first = nlock + 1;
+    while first <= mynev
+        last = schur_block_end(T, first);
+        idx = first : last;
+        idx_W = idx - nlock;
+        T_block = T(idx, idx);
+
+        rhs = -W(:, idx_W);
+        if first > nlock + 1
+            rhs = rhs + W(:, 1 : (first - nlock - 1)) ...
+                * T((nlock + 1) : (first - 1), idx);
+        end
+        rhs = P(rhs);
+
+        if size(T_block, 1) == 1
+            Afun = @(Y) P(A * Y - Y * T_block);
+            [W(:, idx_W), info_solver] = myGMRES(Afun, rhs);
+        else
+            Afun = @(Y) P(A * Y);
+            [W(:, idx_W), info_solver] = ...
+                mySylvester_Krylov(Afun, T_block, rhs);
+        end
+
+        info.t_gmres_orth = info.t_gmres_orth + info_solver.t_gmres_orth;
+        info.t_gmres_apply = info.t_gmres_apply + info_solver.t_gmres_apply;
+        info.t_gmres_solve = info.t_gmres_solve + info_solver.t_gmres_solve;
+
+        first = last + 1;
+    end
+    info.t_correction = info.t_correction + toc(t_correction_start);
+
+    % pre-step: restart
+    if size(X, 2) + nw > nex_max
+        info.num_restart = info.num_restart + 1;
+
+        mynex = schur_block_end(T, nex);
+        X = X(:, 1 : mynex);
+        SX = SX(:, 1 : mynex);
+        SAX = SAX(:, 1 : mynex);
+    end
+
+    % pre-step: orth
+    t_orth_start = tic;
+    mynex = size(X, 2);
+    SW = S(W);
+
+    G_X_W = SX' * SW;
+    SW = SW - SX * G_X_W;
+    [SW, G_W] = qr(SW, "econ");
+    tmp = SX' * SW;
+    SW = SW - SX * tmp;
+    G_X_W = G_X_W + tmp * G_W;
+    [SW, tmp] = qr(SW, "econ");
+    G_W = tmp * G_W;
+
+    SAW = (S(A * W) - SAX * G_X_W) / G_W;
+
+    SX = [SX, SW];
+    SAX = [SAX, SAW];
+    info.t_orth = info.t_orth + toc(t_orth_start);
+
+    % sRR
+    t_rr_start = tic;
+    info.projected_dim_hist(iter) = size(SX, 2);
+    [Z, T] = my_rr(SX, SAX, nex);
+    mynev = schur_block_end(T, nev);
+    info.t_rr = info.t_rr + toc(t_rr_start);
+
+    % post-step: update all columns
+    t_post_update_start = tic;
+    C_W = G_W \ Z((mynex + 1) : end, :);
+    C_X = Z(1 : mynex, :) - G_X_W * C_W;
+    X = X * C_X + W * C_W;
+
+    SX = SX * Z;
+    SAX = SAX * Z;
+    info.t_post_update = info.t_post_update + toc(t_post_update_start);
+
+    % check convergence
+    t_residual_start = tic;
+    [info.res_hist(iter), ~, res_col] = ...
+        evp_sresiduals_schur(normA, SX, SAX, T, mynev, 0);
+    conv_flag = (info.res_hist(iter) <= mytol);
+    info.t_residual = info.t_residual + toc(t_residual_start);
+
+    % lock
+    t_lock_start = tic;
+    nlock = lock_schur(T, res_col, mytol);
+    info.nlock_hist(iter) = nlock;
+    info.t_lock = info.t_lock + toc(t_lock_start);
+end
+
+t_post_update_start = tic;
+X = X(:, 1 : mynev);
+info.t_post_update = info.t_post_update + toc(t_post_update_start);
+
+% pre-step
+t_orth_start = tic;
+[X, ~] = qr(X, "econ");
+info.t_orth = info.t_orth + toc(t_orth_start);
+
+% RR
+t_rr_start = tic;
+[Z, d] = RR(A, X);
+info.t_rr = info.t_rr + toc(t_rr_start);
+
+% post-step
+t_post_update_start = tic;
+X = X * Z(:, 1 : nev);
+d = d(1 : nev);
+info.t_post_update = info.t_post_update + toc(t_post_update_start);
+
+info.iter = iter;
+info.res_hist = info.res_hist(1 : iter);
+info.nlock_hist = info.nlock_hist(1 : iter);
+info.projected_dim_hist = info.projected_dim_hist(1 : iter);
+
+if conv_flag
+    info.reason = "sketched_converged";
+end
+
+t_final_res_start = tic;
+info.final_res = evp_residuals_diag(A, normA, X, d, nev, 0);
+info.t_final_res = toc(t_final_res_start);
+
+info.t_total = toc(t_total_start);
+
+info.t_other = info.t_total - ( ...
+    info.t_normest + ...
+    info.t_orth + ...
+    info.t_rr + ...
+    info.t_correction + ...
+    info.t_post_update + ...
+    info.t_residual + ...
+    info.t_lock + ...
+    info.t_final_res);
+
+end
