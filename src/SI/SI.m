@@ -1,4 +1,20 @@
 function [X, d, info] = SI(A, X, nev, opts)
+%SI Compute smallest eigenpairs with subspace iteration.
+%   [X,D,INFO] = SI(A,X0,NEV,OPTS) applies inverse iteration to the initial
+%   N-by-NEX trial basis X0 and returns NEV Ritz pairs. A is real, symmetric,
+%   and positive definite, with NEX >= NEV.
+%
+%   OPTS is a struct with fields:
+%         tol - Relative residual tolerance.
+%     maxiter - Maximum number of iterations.
+%
+%   INFO is a struct with fields:
+%              iter - Number of iterations.
+%         final_res - Final relative eigenpair residual.
+%          res_hist - Relative residual at each iteration.
+%        nlock_hist - Number of locked eigenpairs per iteration.
+%            reason - "converged" or "maximum_iteration".
+%          t_<step> - Time spent in the computational phase <step>.
 
 t_total_start = tic;
 

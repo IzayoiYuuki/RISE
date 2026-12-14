@@ -1,4 +1,22 @@
 function [X, d, info] = sSI(A, S, X, nev, opts)
+%SSI Compute smallest eigenpairs with sketched subspace iteration.
+%   [X,D,INFO] = SSI(A,S,X0,NEV,OPTS) applies inverse iteration in a space
+%   measured by the sketching function S. A is real, symmetric, and positive
+%   definite. S accepts an N-by-K matrix and returns an SKETCH_ROWS-by-K
+%   matrix. X0 is an initial N-by-NEX trial basis with NEX >= NEV.
+%
+%   OPTS is a struct with fields:
+%         tol - Relative residual tolerance.
+%     maxiter - Maximum number of iterations.
+%       alpha - Sketched residual tolerance relative to opts.tol.
+%
+%   INFO is a struct with fields:
+%              iter - Number of iterations.
+%         final_res - Final relative eigenpair residual.
+%          res_hist - Relative residual at each iteration.
+%        nlock_hist - Number of locked eigenpairs per iteration.
+%            reason - "sketched_converged" or "maximum_iteration".
+%          t_<step> - Time spent in the computational phase <step>.
 
 t_total_start = tic;
 

@@ -1,4 +1,24 @@
 function [X, d, info] = sTrMIN(A, S, X, LinSolver, nev, opts)
+%STRMIN Compute smallest eigenpairs with sketched trace minimization.
+%   [X,D,INFO] = STRMIN(A,S,X0,LINSOLVER,NEV,OPTS) uses S to sketch the
+%   projected equations. S accepts an N-by-K matrix and returns a
+%   SKETCH_ROWS-by-K matrix. X0 is an initial N-by-NEX trial basis.
+%
+%   LINSOLVER has the interface [X,INFO] = LINSOLVER(AFUN,B), where AFUN
+%   applies the projected operator.
+%
+%   OPTS is a struct with fields:
+%         tol - Relative residual tolerance.
+%     maxiter - Maximum number of iterations.
+%       alpha - Sketched residual tolerance relative to opts.tol.
+%
+%   INFO is a struct with fields:
+%              iter - Number of iterations.
+%         final_res - Final relative eigenpair residual.
+%          res_hist - Relative residual at each iteration.
+%        nlock_hist - Number of locked eigenpairs per iteration.
+%            reason - "sketched_converged" or "maximum_iteration".
+%          t_<step> - Time spent in the computational phase <step>.
 
 t_total_start = tic;
 

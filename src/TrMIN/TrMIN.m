@@ -1,4 +1,23 @@
 function [X, d, info] = TrMIN(A, X, LinSolver, nev, opts)
+%TRMIN Compute smallest eigenpairs with trace minimization.
+%   [X,D,INFO] = TRMIN(A,X0,LINSOLVER,NEV,OPTS) returns NEV smallest Ritz
+%   pairs of the real symmetric positive-definite matrix A. X0 is an initial
+%   N-by-NEX trial basis with NEX >= NEV.
+%
+%   LINSOLVER has the interface [X,INFO] = LINSOLVER(AFUN,B), where AFUN
+%   applies the projected operator.
+%
+%   OPTS is a struct with fields:
+%         tol - Relative residual tolerance.
+%     maxiter - Maximum number of iterations.
+%
+%   INFO is a struct with fields:
+%              iter - Number of iterations.
+%         final_res - Final relative eigenpair residual.
+%          res_hist - Relative residual at each iteration.
+%        nlock_hist - Number of locked eigenpairs per iteration.
+%            reason - "converged" or "maximum_iteration".
+%          t_<step> - Time spent in the computational phase <step>.
 
 t_total_start = tic;
 

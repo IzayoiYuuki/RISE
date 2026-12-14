@@ -1,4 +1,26 @@
 function [X, d, info] = sJD_blkdiag(A, X, nev, opts)
+%SJD_BLKDIAG Compute smallest eigenpairs with sketched Jacobi–Davidson method.
+%   [X,D,INFO] = SJD_BLKDIAG(A,X0,NEV,OPTS) uses independent scalar or
+%   two-by-two Schur block correction equations. A is real, symmetric, and
+%   positive definite. X0 is an initial N-by-NEX trial basis with NEX >= NEV.
+%
+%   OPTS is a struct with fields:
+%                tol - Relative residual tolerance.
+%            maxiter - Maximum number of iterations.
+%              alpha - Sketched residual tolerance relative to opts.tol.
+%           s_factor - Sketch dimension relative to maximum search-space size.
+%     nex_max_factor - Factor to compute maximum search-space size.
+%          rr_method - Extraction method, "sRR" or "sHRR".
+%
+%   INFO is a struct with fields:
+%                   iter - Number of iterations.
+%              final_res - Final relative eigenpair residual.
+%               res_hist - Relative residual at each iteration.
+%             nlock_hist - Number of locked eigenpairs per iteration.
+%     projected_dim_hist - Projected space dimension per iteration.
+%                 reason - "sketched_converged" or "maximum_iteration".
+%            num_restart - Number of search-space restarts.
+%               t_<step> - Time spent in the computational phase <step>.
 
 t_total_start = tic;
 

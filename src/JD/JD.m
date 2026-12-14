@@ -1,4 +1,23 @@
 function [X, d, info] = JD(A, X, nev, opts)
+%JD Compute smallest eigenpairs with Jacobi–Davidson method.
+%   [X,D,INFO] = JD(A,X0,NEV,OPTS) returns NEV smallest eigenpairs of the
+%   real symmetric positive-definite matrix A. X0 is an initial N-by-NEX
+%   trial basis and must satisfy NEX >= NEV. D contains the Ritz values.
+%
+%   OPTS is a struct with fields:
+%                tol - Relative residual tolerance.
+%            maxiter - Maximum number of iterations.
+%     nex_max_factor - Factor to compute maximum search-space size.
+%
+%   INFO is a struct with fields:
+%                   iter  - Number of iterations.
+%              final_res  - Final relative eigenpair residual.
+%               res_hist  - Relative residual at each iteration.
+%             nlock_hist  - Number of locked eigenpairs per iteration.
+%     projected_dim_hist  - Projected space dimension per iteration.
+%                 reason  - "converged" or "maximum_iteration".
+%            num_restart  - Number of search-space restarts.
+%                t_<step> - Time spent in the computational phase <step>.
 
 t_total_start = tic;
 
@@ -79,7 +98,7 @@ while iter < opts.maxiter && ~conv_flag
     U = X(:, 1 : nev);
     P = @(Y) Y - U * (U' * Y);
     W = -P(R(:, active_used));
-    
+
     t_gmres_orth = zeros(nw, 1);
     t_gmres_apply = zeros(nw, 1);
     t_gmres_solve = zeros(nw, 1);
@@ -106,7 +125,7 @@ while iter < opts.maxiter && ~conv_flag
         info.num_restart = info.num_restart + 1;
         X = X(:, 1 : nex);
     end
-    
+
     % pre-step: orth
     t_orth_start = tic;
     W = W - X * (X' * W);
