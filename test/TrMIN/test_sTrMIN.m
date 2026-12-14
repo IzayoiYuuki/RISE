@@ -14,7 +14,7 @@ opts.alpha = 0.5;
 
 Smat = randn(32, n) / sqrt(32);
 S = @(Y) Smat * Y;
-[X, d, info] = sTrMIN(A, S, X0, @myGMRES, nev, opts);
+[X, d, info] = sTrMIN(A, S, X0, @tools.linsolvers.myGMRES, nev, opts);
 
 residual = norm(A * X - X * diag(d), 'fro') / ...
     (norm(A, 2) + max(abs(d))) / norm(X, 'fro');

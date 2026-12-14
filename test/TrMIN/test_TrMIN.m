@@ -11,7 +11,7 @@ nev = 2;
 opts.tol = 1e-12;
 opts.maxiter = 200;
 
-[X, d, info] = TrMIN(A, X0, @myGMRES, nev, opts);
+[X, d, info] = TrMIN(A, X0, @tools.linsolvers.myGMRES, nev, opts);
 
 residual = norm(A * X - X * diag(d), 'fro') / ...
     (norm(A, 2) + max(abs(d))) / norm(X, 'fro');

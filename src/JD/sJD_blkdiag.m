@@ -9,9 +9,9 @@ nex_max = opts.nex_max_factor * nex;
 mytol = opts.tol * opts.alpha;
 switch opts.rr_method
     case "sRR"
-        my_rr = @sRR_partial_ordered;
+        my_rr = @tools.extraction.sRR_partial_ordered;
     case "sHRR"
-        my_rr = @sHRR_partial_ordered;
+        my_rr = @tools.extraction.sHRR_partial_ordered;
 end
 
 % output information
@@ -43,7 +43,7 @@ t_normest_start = tic;
 normA = normest(A, 1e-3);
 info.t_normest = toc(t_normest_start);
 
-S_mat = sparse_sign(s, N);
+S_mat = tools.sparse_sign(s, N);
 S = @(Y) S_mat * Y;
 
 iter = 1;
@@ -59,7 +59,7 @@ info.t_orth = info.t_orth + toc(t_orth_start);
 t_rr_start = tic;
 info.projected_dim_hist(iter) = size(SX, 2);
 [Z, T] = my_rr(SX, SAX, nex);
-mynev = schur_block_end(T, nev);
+mynev = tools.schur_block_end(T, nev);
 info.t_rr = info.t_rr + toc(t_rr_start);
 
 % post-step
@@ -72,13 +72,14 @@ info.t_post_update = info.t_post_update + toc(t_post_update_start);
 % check convergence
 t_residual_start = tic;
 [info.res_hist(iter), ~, res_col] = ...
-    evp_sresiduals_schur(normA, SX, SAX, T, mynev, 0);
+    tools.residuals.evp_sresiduals_schur( ...
+    normA, SX, SAX, T, mynev, 0);
 conv_flag = (info.res_hist(iter) <= mytol);
 info.t_residual = info.t_residual + toc(t_residual_start);
 
 % lock
 t_lock_start = tic;
-nlock = lock_schur(T, res_col, mytol);
+nlock = tools.locking.lock_schur(T, res_col, mytol);
 info.nlock_hist(iter) = nlock;
 info.t_lock = info.t_lock + toc(t_lock_start);
 
@@ -103,7 +104,7 @@ while iter < opts.maxiter && ~conv_flag
     first = nlock + 1;
 
     while first <= mynev
-        last = schur_block_end(T, first);
+        last = tools.schur_block_end(T, first);
         idx = first : last;
 
         nblock = nblock + 1;
@@ -128,11 +129,12 @@ while iter < opts.maxiter && ~conv_flag
 
         if size(T_block, 1) == 1
             Afun = @(Y) P(A * Y - Y * T_block);
-            [W_block, info_solver] = myGMRES(Afun, rhs);
+            [W_block, info_solver] = ...
+                tools.linsolvers.myGMRES(Afun, rhs);
         else
             Afun = @(Y) P(A * Y);
             [W_block, info_solver] = ...
-                mySylvester_Krylov(Afun, T_block, rhs);
+                tools.linsolvers.mySylvester_Krylov(Afun, T_block, rhs);
         end
 
         block_solutions{iblock} = W_block;
@@ -155,7 +157,7 @@ while iter < opts.maxiter && ~conv_flag
     if size(X, 2) + nw > nex_max
         info.num_restart = info.num_restart + 1;
 
-        mynex = schur_block_end(T, nex);
+        mynex = tools.schur_block_end(T, nex);
         X = X(:, 1 : mynex);
         SX = SX(:, 1 : mynex);
         SAX = SAX(:, 1 : mynex);
@@ -185,7 +187,7 @@ while iter < opts.maxiter && ~conv_flag
     t_rr_start = tic;
     info.projected_dim_hist(iter) = size(SX, 2);
     [Z, T] = my_rr(SX, SAX, nex);
-    mynev = schur_block_end(T, nev);
+    mynev = tools.schur_block_end(T, nev);
     info.t_rr = info.t_rr + toc(t_rr_start);
 
     % post-step
@@ -200,13 +202,14 @@ while iter < opts.maxiter && ~conv_flag
     % check convergence
     t_residual_start = tic;
     [info.res_hist(iter), ~, res_col] = ...
-        evp_sresiduals_schur(normA, SX, SAX, T, mynev, 0);
+        tools.residuals.evp_sresiduals_schur( ...
+        normA, SX, SAX, T, mynev, 0);
     conv_flag = (info.res_hist(iter) <= mytol);
     info.t_residual = info.t_residual + toc(t_residual_start);
 
     % lock
     t_lock_start = tic;
-    nlock = lock_schur(T, res_col, mytol);
+    nlock = tools.locking.lock_schur(T, res_col, mytol);
     info.nlock_hist(iter) = nlock;
     info.t_lock = info.t_lock + toc(t_lock_start);
 end
@@ -222,7 +225,7 @@ info.t_orth = info.t_orth + toc(t_orth_start);
 
 % RR
 t_rr_start = tic;
-[Z, d] = RR(A, X);
+[Z, d] = tools.extraction.RR(A, X);
 info.t_rr = info.t_rr + toc(t_rr_start);
 
 % post-step
@@ -241,7 +244,8 @@ if conv_flag
 end
 
 t_final_res_start = tic;
-info.final_res = evp_residuals_diag(A, normA, X, d, nev, 0);
+info.final_res = ...
+    tools.residuals.evp_residuals_diag(A, normA, X, d, nev, 0);
 info.t_final_res = toc(t_final_res_start);
 
 info.t_total = toc(t_total_start);

@@ -46,7 +46,7 @@ info.t_orth = info.t_orth + toc(t_orth_start);
 % RR
 t_rr_start = tic;
 info.projected_dim_hist(iter) = size(X, 2);
-[Z, d] = RR(A, X);
+[Z, d] = tools.extraction.RR(A, X);
 info.t_rr = info.t_rr + toc(t_rr_start);
 
 % post-step
@@ -57,13 +57,13 @@ info.t_post_update = info.t_post_update + toc(t_post_update_start);
 % check convergence
 t_residual_start = tic;
 [info.res_hist(iter), R, res_col] = ...
-    evp_residuals_diag(A, normA, X, d, nev, 0);
+    tools.residuals.evp_residuals_diag(A, normA, X, d, nev, 0);
 conv_flag = (info.res_hist(iter) <= mytol);
 info.t_residual = info.t_residual + toc(t_residual_start);
 
 % lock
 t_lock_start = tic;
-nlock = lock_diag(res_col, mytol);
+nlock = tools.locking.lock_diag(res_col, mytol);
 info.nlock_hist(iter) = nlock;
 info.t_lock = info.t_lock + toc(t_lock_start);
 
@@ -87,7 +87,8 @@ while iter < opts.maxiter && ~conv_flag
         xnow = active_used(it_w);
         theta = d(xnow);
         Afun = @(Y) P(A * Y - Y * theta);
-        [W(:, it_w), info_solver] = myGMRES(Afun, W(:, it_w));
+        [W(:, it_w), info_solver] = ...
+            tools.linsolvers.myGMRES(Afun, W(:, it_w));
 
         t_gmres_orth(it_w) = info_solver.t_gmres_orth;
         t_gmres_apply(it_w) = info_solver.t_gmres_apply;
@@ -118,7 +119,7 @@ while iter < opts.maxiter && ~conv_flag
     % RR
     t_rr_start = tic;
     info.projected_dim_hist(iter) = size(X, 2);
-    [Z, d] = RR(A, X);
+    [Z, d] = tools.extraction.RR(A, X);
     info.t_rr = info.t_rr + toc(t_rr_start);
 
     % post-step
@@ -129,13 +130,13 @@ while iter < opts.maxiter && ~conv_flag
     % check convergence
     t_residual_start = tic;
     [info.res_hist(iter), R, res_col] = ...
-        evp_residuals_diag(A, normA, X, d, nev, 0);
+        tools.residuals.evp_residuals_diag(A, normA, X, d, nev, 0);
     conv_flag = (info.res_hist(iter) <= mytol);
     info.t_residual = info.t_residual + toc(t_residual_start);
 
     % lock
     t_lock_start = tic;
-    nlock = lock_diag(res_col, mytol);
+    nlock = tools.locking.lock_diag(res_col, mytol);
     info.nlock_hist(iter) = nlock;
     info.t_lock = info.t_lock + toc(t_lock_start);
 end
@@ -154,7 +155,8 @@ if conv_flag
 end
 
 t_final_res_start = tic;
-[info.final_res] = evp_residuals_diag(A, normA, X, d, nev, 0);
+[info.final_res] = ...
+    tools.residuals.evp_residuals_diag(A, normA, X, d, nev, 0);
 info.t_final_res = toc(t_final_res_start);
 
 info.t_total = toc(t_total_start);
