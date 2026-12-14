@@ -1,4 +1,5 @@
 function [X, info] = mySylvester_Krylov(A, B, rhs, m)
+%MYSYLVESTER_KRYLOV Solve A*X-X*B=rhs with one-sided block Arnoldi.
 % A*X - X*B = rhs, using one-sided block Arnoldi.
 % Assume no Arnoldi breakdown; keep B unchanged in the projected equation.
 % Omit m for five unrolled steps; supply m for the loop-based version.

@@ -1,4 +1,5 @@
 function [res, R, res_col] = evp_residuals_diag(A, normA, X, d, nev, full_res)
+%EVP_RESIDUALS_DIAG Compute relative residuals of diagonalized Ritz pairs.
 % full_res selects all residual columns (1) or the first nev columns (0).
 % res always measures the first nev columns; res_col contains column residuals.
 

@@ -1,4 +1,5 @@
 function [Z, T]= sRR(SX, SAX)
+%SRR Extract sketched Ritz pairs.
 
 % SX must be orthonormal.
 

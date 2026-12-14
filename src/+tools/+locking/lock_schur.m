@@ -1,4 +1,5 @@
 function nlock = lock_schur(T, res, tol)
+%LOCK_SCHUR Count converged leading real Schur blocks.
 
 n = size(T, 1);
 block_end = [0, find([T(2 : (n + 1) : end), 0] == 0)];

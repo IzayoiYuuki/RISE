@@ -1,4 +1,5 @@
 function [U, T] = ordered_real_schur(A)
+%ORDERED_REAL_SCHUR Compute a real Schur form ordered by eigenvalue.
 
 [U, T] = schur(A, 'real');
 

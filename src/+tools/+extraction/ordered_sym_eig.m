@@ -1,4 +1,5 @@
 function [V, d] = ordered_sym_eig(A)
+%ORDERED_SYM_EIG Compute eigenpairs ordered by ascending eigenvalue.
 
 [V, D] = eig(A);
 

@@ -1,4 +1,5 @@
 function [U, T] = ordered_real_schur_selected(A, n_select)
+%ORDERED_REAL_SCHUR_SELECTED Partially order a real Schur decomposition.
 
 [U, T] = schur(A, 'real');
 

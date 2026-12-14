@@ -1,4 +1,5 @@
 function [Z, d] = RR(A, X)
+%RR Extract Ritz pairs from an orthonormal basis.
 
 % X must be orthonormal.
 

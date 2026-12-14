@@ -1,4 +1,5 @@
 function [Z, T]= sRR_partial_ordered(SX, SAX, n_select)
+%SRR_PARTIAL_ORDERED Extract partially ordered sketched Ritz pairs.
 
 % SX must be orthonormal.
 

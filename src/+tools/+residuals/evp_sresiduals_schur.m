@@ -1,4 +1,5 @@
 function [res, SR, res_col] = evp_sresiduals_schur(normA, SX, SAX, T, nev, full_res)
+%EVP_SRESIDUALS_SCHUR Compute relative residuals of sketched Schur pairs.
 % full_res selects all residual columns (1) or the first nev columns (0).
 % res always measures the first nev columns; res_col contains prefix residuals.
 % The caller must choose nev at a complete real Schur block boundary.

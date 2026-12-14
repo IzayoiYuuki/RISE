@@ -1,4 +1,5 @@
 function [x, info] = myGMRES(A, b, m)
+%MYGMRES Solve linear systems with block-compatible restarted-free GMRES.
 % Omit m for five unrolled steps; supply m for the loop-based version.
 
 info.t_gmres_orth = 0;
