@@ -2,6 +2,11 @@
 
 The RISE Toolbox is a collection randomized iterative eigensolvers to compute the smallest eigenpairs of a real symmetric positive definite matrix. The algorithms are developed in two manuscripts [[1](#ref1), [2](#ref2)].
 
+## Dependencies
+
+RISE requires MATLAB R2022a or later, as all seven eigensolvers use the economy-size QR factorization syntax `qr(A, 'econ')`, introduced in R2022a.
+
+The Parallel Computing Toolbox (PCT) is an optional dependency that enables parallel solution of the correction equations in the classical (`JD`) and sketched decoupled (`sJD_blkdiag`) Jacobi–Davidson solvers. The code will still work if the PCT is not available, but these computations will performed serially.
 
 ## Installation
 
