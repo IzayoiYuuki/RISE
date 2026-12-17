@@ -1,4 +1,8 @@
-# RISE – Randomized Iterative Symmetric Eigensolver Toolbox
+[![Version](https://img.shields.io/github/v/tag/IzayoiYuuki/RISE?label=version)](https://github.com/IzayoiYuuki/RISE/tags)
+[![MATLAB](https://github.com/IzayoiYuuki/RISE/actions/workflows/run-tests.yml/badge.svg?branch=main)](https://github.com/IzayoiYuuki/RISE/actions/workflows/run-tests.yml)
+[![GitHub](https://img.shields.io/github/license/IzayoiYuuki/RISE)](LICENSE.md)
+
+# RISE – Randomized Iterative Symmetric Eigensolvers
 
 The RISE Toolbox is a collection randomized iterative eigensolvers to compute the smallest eigenpairs of a real symmetric positive definite matrix. The algorithms are developed in two manuscripts [[1](#ref1), [2](#ref2)].
 
