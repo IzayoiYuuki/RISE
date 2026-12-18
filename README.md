@@ -4,21 +4,21 @@
 
 # RISE – Randomized Iterative Symmetric Eigensolvers
 
-The RISE Toolbox is a collection randomized iterative eigensolvers to compute the smallest eigenpairs of a real symmetric positive definite matrix. The algorithms are developed in two manuscripts [[1](#ref1), [2](#ref2)].
+The RISE Toolbox is a collection of randomized iterative eigensolvers to compute the smallest eigenpairs of a real symmetric positive definite matrix. The algorithms are developed in two manuscripts [[1](#ref1), [2](#ref2)].
 
 ## Dependencies
 
 RISE requires MATLAB R2022a or later, as all seven eigensolvers use the economy-size QR factorization syntax `qr(A, 'econ')`, introduced in R2022a.
 
-The Parallel Computing Toolbox (PCT) is an optional dependency that enables parallel solution of the correction equations in the classical (`JD`) and sketched decoupled (`sJD_blkdiag`) Jacobi–Davidson solvers. The code will still work if the PCT is not available, but these computations will performed serially.
+The Parallel Computing Toolbox (PCT) is an optional dependency that enables parallel solution of the correction equations in the classical (`JD`) and sketched decoupled (`sJD_blkdiag`) Jacobi–Davidson solvers. The code will still work if the PCT is not available, but these computations will be performed serially.
 
 ## Installation
 
-TO use the tooblox, it suffices to clone or download the repository and then add the `src` directory and its subdirectories to the MATLAB path. This can be achieved with:
+To use the tooblox, it suffices to clone or download the repository and then add the `src` directory and its subdirectories to the MATLAB path. This can be achieved with:
 
 ```matlab
 addpath(genpath("/path/to/Rise/Toolbox"));
-savepath % Only necessary to save the change for future MATALB sessions.
+savepath % Only necessary to save the change for future MATLAB sessions.
 ```
 
 The following command installs RISE directly from the `.zip` archive:
@@ -33,7 +33,7 @@ savepath
 
 ## Tests
 
-The toolbox features with a set of test. The complete suite can be run with:
+The toolbox includes a set of tests. The complete suite can be run with:
 
 ```matlab
 run('test/test_all.m')
@@ -78,7 +78,7 @@ The sketched Jacobi–Davidson solvers construct their sketch internally and req
 
 ```matlab
 opts = struct("tol", 1e-12, "maxiter", 200, "nex_max_factor", 4,...
-"alpha", 2,...       % Sketeched tolerance is 2e-12.
+"alpha", 2,...       % Sketched tolerance is 2e-12.
 "s_factor", 4,...    % Sketch dimension is 4 * (nex_max + 2).
 "rr_method", "sRR"); % Alternatively, "sHRR".
 
@@ -91,7 +91,7 @@ The output `X` contains the computed Ritz vectors and `d` the corresponding Ritz
 
 RISE provides three classical and four sketched functions for computing the `nev` smallest eigenpairs of a real symmetric positive-definite matrix $A$. The classical methods use Rayleigh–Ritz (RR) extraction, while the sketched methods use either sketched Rayleigh–Ritz (sRR) or, where available, sketched harmonic Rayleigh–Ritz (sHRR) extraction based on a real Schur decomposition.
 
-The table below summarises the interface of the seven eigensolvers. The initial subspace dimension is `nex = size(X0, 2)`, with `nex >= nev`. $X$ and $X_S$ are an orthonormal and a sketch-orthonormal search basis, respectively.Given a trial basis $Y$ and the thin QR factorization $SY=QG$, whitening gives $X_S=YG^{-1}$.
+The table below summarises the interface of the seven eigensolvers. The initial subspace dimension is `nex = size(X0, 2)`, with `nex >= nev`. $X$ and $X_S$ are an orthonormal and a sketch-orthonormal search basis, respectively. Given a trial basis $Y$ and the thin QR factorization $SY=QG$, whitening gives $X_S=YG^{-1}$.
 
 $X_a$ and $X_{S,a}$ denote the unlocked (active) basis columns. For Jacobi–Davidson, $U$ contains the wanted Ritz vectors, $U_S$ contains the wanted lifted, sketch-orthonormal Schur vectors (including complete real Schur blocks), and $U_{S,a}$ contains their unlocked columns. Let $T_a$ be the corresponding active principal submatrix of the real Schur factor, and $D_a$ its block-diagonal part.
 
@@ -119,12 +119,12 @@ TrMIN and sTrMIN accept a user-supplied `LinSolver`. The toolbox provides `@tool
 
 sSI and sTrMIN take a user-supplied sketching function `S` and use sRR. The sketched JD variants construct an internal sparse-sign sketch with `s = opts.s_factor * (nex_max + 2)` rows, requiring `s <= size(A, 1)`. Their `opts.rr_method` selects `"sRR"` or `"sHRR"`, with partial ordering of the real Schur form by increasing real part of the eigenvalues. Complete $2\times2$ Schur blocks are preserved during extraction of the wanted subspace, locking and restarting.
 
-#### Covergence check and final extraction
+#### Convergence check and final extraction
 
 The classical methods stop at a relative eigenpair residual of at most `opts.tol`, whereas the sketched methods use a relative sketched Schur residual of at most `opts.alpha * opts.tol`. All four sketched methods finish with ordinary QR orthonormalization and classical (unsketched) RR extraction on the wanted subspace. All solvers return `nev` Ritz vectors in `X`, their Ritz values in ascending order in `d`, and the final unsketched relative eigenpair residual in `info.final_res`. For the sketched methods, `info.reason == "sketched_converged"` means that the iteration terminated because the sketched stopping criterion was achieved.
 
 ## References
 
-<a name="ref1">[1]</a>[1] Jingyu Liu and Yuqi Liu (2026). *Real-Arithmetic Sketched Eigensolvers for Symmetric Matrices*. arXiv preprint arXiv:2610.22261 [math.NA]. https://doi.org/10.48550/arXiv.2610.22261
+<a name="ref1">[1]</a> Jingyu Liu and Yuqi Liu (2026). *Real-Arithmetic Sketched Eigensolvers for Symmetric Matrices*. arXiv preprint arXiv:2610.22261 [math.NA]. https://doi.org/10.48550/arXiv.2610.22261
 
 <a name="ref2">[2]</a> Massimiliano Fasi, Stefan Güttel, Jingyu Liu, and Yuqi Liu (2026). *A Sketched Block Jacobi–Davidson Method for Large-Scale Symmetric Eigenvalue Problems*.

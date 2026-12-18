@@ -1,5 +1,5 @@
 function [X, d, info] = sJD_coupled(A, X, nev, opts)
-%SJD_BLKDIAG Compute smallest eigenpairs with sketched Jacobi–Davidson method.
+%SJD_COUPLED Compute smallest eigenpairs with sketched Jacobi–Davidson method.
 %   [X,D,INFO] = SJD_COUPLED(A,X0,NEV,OPTS) solves the block correction
 %   equations by forward Schur-block substitution. A is real, symmetric, and
 %   positive definite. X0 is an initial N-by-NEX trial basis with NEX >= NEV.
