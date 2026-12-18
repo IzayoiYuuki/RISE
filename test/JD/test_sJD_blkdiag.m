@@ -13,17 +13,21 @@ opts.maxiter = 200;
 opts.alpha = 0.5;
 opts.nex_max_factor = 4;
 opts.s_factor = 4;
-opts.rr_method = "sRR";
 
-[X, d, info] = sJD_blkdiag(A, X0, nev, opts);
+for rr_method = ["sRR", "sHRR"]
+    opts.rr_method = rr_method;
+    label = sprintf('sJD_blkdiag (%s)', rr_method);
 
-residual = norm(A * X - X * diag(d), 'fro') / ...
-    (norm(A, 2) + max(abs(d))) / norm(X, 'fro');
-eigenvalue_error = norm(sort(d) - (1:nev)', inf);
+    [X, d, info] = sJD_blkdiag(A, X0, nev, opts);
 
-assert(info.reason == "sketched_converged", 'sJD_blkdiag did not converge.');
-assert(residual < 1e-10, 'sJD_blkdiag: eigenpair residual is too large.');
-assert(eigenvalue_error < 1e-10, 'sJD_blkdiag: eigenvalues are inaccurate.');
+    residual = norm(A * X - X * diag(d), 'fro') / ...
+        (norm(A, 2) + max(abs(d))) / norm(X, 'fro');
+    eigenvalue_error = norm(sort(d) - (1:nev)', inf);
 
-fprintf('sJD_blkdiag: passed, %d iterations, residual %.3e, eigenvalue error %.3e.\n', ...
-    info.iter, residual, eigenvalue_error);
+    assert(info.reason == "sketched_converged", '%s did not converge.', label);
+    assert(residual < 1e-10, '%s: eigenpair residual is too large.', label);
+    assert(eigenvalue_error < 1e-10, '%s: eigenvalues are inaccurate.', label);
+
+    fprintf('%s: passed, %d iterations, residual %.3e, eigenvalue error %.3e.\n', ...
+        label, info.iter, residual, eigenvalue_error);
+end

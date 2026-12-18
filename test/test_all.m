@@ -18,9 +18,9 @@ for idx = 1 : length(TestFiles)
     end
 end
 
-fprintf('%d/%d tests passed.\n', length(TestFiles) - length(failures), length(TestFiles));
+fprintf('%d/%d test scripts passed.\n', length(TestFiles) - length(failures), length(TestFiles));
 assert(isempty(failures), 'RandomizedEigensolverToolbox:TestFailed', ...
-    'Failed tests: %s.', strjoin(failures, ', '));
+    'Failed test scripts: %s.', strjoin(failures, ', '));
 
 function exctest(name)
     eval(name);
