@@ -26,7 +26,5 @@ jobs:
 
       - name: Run tests
         uses: matlab-actions/run-command@v3
-        env:
-          MLM_LICENSE_TOKEN: ${{ secrets.MATLAB_BATCH_TOKEN }}
         with:
           command: run('test/test_all.m')
