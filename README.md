@@ -1,6 +1,6 @@
 [![Version](https://img.shields.io/github/v/tag/IzayoiYuuki/RISE?label=version)](https://github.com/IzayoiYuuki/RISE/tags)
 [![MATLAB](https://github.com/IzayoiYuuki/RISE/actions/workflows/run-tests.yml/badge.svg?branch=main)](https://github.com/IzayoiYuuki/RISE/actions/workflows/run-tests.yml)
-[![GitHub](https://img.shields.io/github/license/IzayoiYuuki/RISE)](LICENSE.md)
+[![GitHub](https://img.shields.io/github/license/izayoiyuuki/rise)](LICENSE.md)
 
 # RISE – Randomized Iterative Symmetric Eigensolvers
 
